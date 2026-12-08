@@ -214,7 +214,7 @@ endif()
 if(NINTENDO_SWITCH)
     set(NFSU2_SWITCH_APP_NAME "Need for Speed Underground 2" CACHE STRING
         "Title shown in the homebrew menu")
-    set(NFSU2_SWITCH_AUTHOR "nfsu2-xbox" CACHE STRING "Author shown in the homebrew menu")
+    set(NFSU2_SWITCH_AUTHOR "Pyro1992" CACHE STRING "Author shown in the homebrew menu")
     # The release lives here, not in the cache: a cached default stays at
     # whatever the build directory was first configured with (the 0.4.5 NRO
     # said 0.4.3). -DNFSU2_SWITCH_VERSION_OVERRIDE=x sets another one.
