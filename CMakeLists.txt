@@ -147,14 +147,18 @@ if(NFSU2_FFMPEG_DIR)
         message(FATAL_ERROR "no libavcodec.a in ${NFSU2_FFMPEG_DIR}/lib (tools/build_ffmpeg_vp6.sh)")
     endif()
     target_sources(${PROJECT_NAME} PRIVATE src/movie_vp6.c)
-    if(NFSU2_REGION STREQUAL "EU")
-        target_sources(${PROJECT_NAME} PRIVATE src/regions/eu/eu_movie_vp6.c)
-    endif()
     target_compile_definitions(${PROJECT_NAME} PRIVATE NFSU2_NATIVE_VP6=1)
     # BEFORE: the Switch portlibs include dir has devkitPro's (GPL) FFmpeg headers.
     target_include_directories(${PROJECT_NAME} BEFORE PRIVATE "${NFSU2_FFMPEG_DIR}/include")
     target_link_libraries(${PROJECT_NAME} PRIVATE
         "${NFSU2_FFMPEG_DIR}/lib/libavcodec.a" "${NFSU2_FFMPEG_DIR}/lib/libavutil.a")
+endif()
+
+# EU: the movie decoder wrapper (sub_00261E90) is always needed, the generator
+# renames the original to sub_00261E90_gen. Without FFmpeg it forwards to the
+# lifted decoder.
+if(NFSU2_REGION STREQUAL "EU")
+    target_sources(${PROJECT_NAME} PRIVATE src/regions/eu/eu_movie_vp6.c)
 endif()
 
 if(NFSU2_VULKAN)
