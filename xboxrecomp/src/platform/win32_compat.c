@@ -1498,6 +1498,7 @@ typedef struct {
     int       heap;
     void     *src;          /* code memory: the heap block behind the view */
     uintptr_t alias_of;     /* svcMapProcessMemory view: the address it mirrors */
+    int       inwin;        /* slice of the kaiHEN heap window */
 } nx_region;
 
 #define NX_MAX_REGIONS 256
@@ -1519,6 +1520,13 @@ static int             s_nx_first_reserve = 1;
  *                without the RAM mirrors and the tiled-aperture view. */
 enum { NX_UNKNOWN, NX_SHARED, NX_PHYSICAL };
 static int s_nx_mode = NX_UNKNOWN;
+
+/* kaiHEN (Switch 2) grants no mapping SVCs. The guest window is then one block
+ * of the process heap, and "commit at an address" is zeroing inside it.
+ * Mirrors cannot alias in this mode. */
+static int       s_nx_heapwin = 0;
+static uintptr_t s_nx_win_base = 0;
+static size_t    s_nx_win_len = 0;
 
 static void nx_probe(void)
 {
@@ -1545,7 +1553,11 @@ static void nx_probe(void)
     } else {
         s_nx_mode = NX_PHYSICAL;
     }
-    if (s_nx_mode == NX_PHYSICAL && !(envIsSyscallHinted(0x4B) && envIsSyscallHinted(0x4C)))
+    if (s_nx_mode == NX_PHYSICAL && !(envIsSyscallHinted(0x4B) && envIsSyscallHinted(0x4C))) {
+        s_nx_heapwin = 1;
+        fprintf(stderr, "  [NX] kaiHEN: no mapping SVCs, guest window carved from the heap\n");
+    }
+    if (!s_nx_heapwin && s_nx_mode == NX_PHYSICAL && !(envIsSyscallHinted(0x4B) && envIsSyscallHinted(0x4C)))
         fprintf(stderr, "  [NX] WARNING: code-memory SVCs are not hinted either;"
                         " guest memory cannot be mapped\n");
     fprintf(stderr, "  [NX] guest memory from %s\n",
@@ -1572,6 +1584,18 @@ static int nx_commit(uintptr_t a, size_t len)
     Handle shm = 0;
     Result rc;
 
+    if (s_nx_heapwin) {
+        nx_region *r;
+        if (a < s_nx_win_base || a + len > s_nx_win_base + s_nx_win_len) {
+            fprintf(stderr, "  [NX] commit of %zu KB at %p lies outside the heap window\n",
+                    len / 1024, (void *)a);
+            return 0;
+        }
+        memset((void *)a, 0, len);
+        r = nx_add(a, len, 0, 0, 0);
+        if (r) r->inwin = 1;
+        return 1;
+    }
     if (s_nx_mode == NX_PHYSICAL) {
         void *src = memalign(0x1000, len);
         nx_region *r;
@@ -1652,10 +1676,17 @@ LPVOID VirtualAlloc(LPVOID address, SIZE_T size, DWORD allocationType, DWORD pro
             s_nx_first_reserve = 0;
             if (want < 0x100010000ull) want = 0x100010000ull;
         }
-        virtmemLock();
-        at = virtmemFindAslr(want, 0x10000);
-        if (at) virtmemAddReservation(at, want);
-        virtmemUnlock();
+        if (s_nx_heapwin && want >= 0x100010000ull && !s_nx_win_base) {
+            at = memalign(0x10000, want);
+            if (at) { s_nx_win_base = (uintptr_t)at; s_nx_win_len = want; }
+            fprintf(stderr, "  [NX] guest window from the heap: %s (%zu MB)\n",
+                    at ? "ok" : "FAILED", want >> 20);
+        } else {
+            virtmemLock();
+            at = virtmemFindAslr(want, 0x10000);
+            if (at) virtmemAddReservation(at, want);
+            virtmemUnlock();
+        }
         pthread_mutex_unlock(&s_nx_lock);
         if (!at) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return NULL; }
         fprintf(stderr, "  [NX] reserved %zu MB at %p\n", want >> 20, at);
@@ -1709,7 +1740,9 @@ BOOL VirtualFree(LPVOID address, SIZE_T size, DWORD freeType)
     r = nx_find((uintptr_t)address);
     if (r && r->addr == (uintptr_t)address) {
         view_take(address);
-        if (r->heap) {
+        if (r->inwin) {
+            /* a slice of the heap window: nothing to give back */
+        } else if (r->heap) {
             free((void *)r->addr);
         } else if (r->alias_of) {
             svcUnmapProcessMemory((void *)r->addr, envGetOwnProcessHandle(),

@@ -1229,9 +1229,9 @@ void switch_boot(void)
         printf("[locale] Switch language=%016llX rc=0x%X; Xbox EEPROM language=%u; original chooser retained\n",
                (unsigned long long)code, rc, xbox_language);
 #endif
-        clk_apply();
-        switch_saltynx_start();
-        loader_start();
+        // clk_apply();  /* Switch 2: aus */
+        // switch_saltynx_start();  /* Switch 2: aus */
+        // loader_start();  /* Switch 2: aus */
         prof_start();
     }
 }
