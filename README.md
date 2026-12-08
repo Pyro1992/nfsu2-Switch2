@@ -2,7 +2,7 @@
 
 <img src="https://cdn2.steamgriddb.com/logo/4b29fa4efe4fb7bc667c7b301b74d52d.png" alt="Need for Speed: Underground 2" width="520">
 
-### Xbox static recompilation for Nintendo Switch and Linux
+### Xbox static recompilation for Nintendo Switch 2 and Linux
 
 The original Xbox (NTSC-U and PAL-EU) releases of **Need for Speed: Underground 2**, lifted
 instruction by instruction to C and running natively, with no emulator.
@@ -22,6 +22,13 @@ instruction by instruction to C and running natively, with no emulator.
 > [!IMPORTANT]
 > **No game data is included.** You need your own copy of the Xbox disc,
 > extracted (`default.xbe`, `NFSUNDER/`, ...).
+>
+> ## Port & AI Note
+
+- AI-assisted Switch 2 port: Created and adapted with AI assistance to get the recompilation running on Nintendo Switch 2.
+- Current state: Baseline port for Switch 2 — no further performance or visual tweaks applied yet, except multi-language support (mehrsprachig). Expect ongoing rough edges, frame drops/hitches depending on scaling, and work in progress.
+- Configuration codes not tested and maybe not work on Switch 2 console.
+
 
 **Disc regions:** The shared source tree builds NTSC-U (default) or PAL-EU
 with `NFSU2_REGION=EU`. Each NRO contains one region's translation and needs
@@ -64,7 +71,7 @@ stable 30 FPS is not guaranteed. See the [EU settings guide](pal/README.md#perfo
 - 💾 Saves stay next to the game in `game/UDATA`; the **Options → Audio**
   volumes (the Xbox game never saved them) are kept in `nfsu2x_options.txt`
 
-## 🕹️ Playing on Switch
+## 🕹️ Playing on Switch 2
 
 1. Copy the NRO to `sdmc:/switch/nfsu2x/` (`nfsu2x-vulkan.nro` for the Vulkan
    build).
@@ -325,12 +332,20 @@ RECOMP_WIDESCREEN=0
 | Platform | State |
 |---|---|
 | 🐧 Linux | Boot, movies, profile, Main Menu, Quick Race and Career, with audio |
-| 🎮 Switch hardware | Boot, movies, profile load/create, Main Menu, races |
+| 🎮 Switch 2 hardware | Boot, movies, profile load/create, Main Menu, races |
 
 Still open: cube maps on OpenGL (Vulkan has them: car reflections), bump/dot-product texture modes, fixed-function
 lighting.
+
+## Credits
+- Special thanks to **ouncebrew** for the [ounce-devkit](https://github.com/ouncebrew/ounce-devkit), which was used to port and build this project for Nintendo Switch 2.
+- Original recompilation & base port by **antoxa2584x** ([nfsu2-sw](https://github.com/antoxa2584x/nfsu2-sw)).
 
 <div align="center">
 <sub>Need for Speed and Underground are trademarks of Electronic Arts. This is
 an unofficial fan project, not affiliated with or endorsed by EA or Microsoft.</sub>
 </div>
+
+
+
+
