@@ -57,6 +57,18 @@ void __libnx_initheap(void)
         /* Only a validated loader range may back bootstrap diagnostics. */
         fake_heap_start = (char *)(uintptr_t)start;
         fake_heap_end = fake_heap_start + size;
+        /* kaiHEN (Switch 2): no mapping or shared-memory SVCs exist, so there is
+         * no budget outside the heap to release. The guest window, the GPU and
+         * everything else live in the heap: keep the whole loader heap. */
+        if (!(envIsSyscallHinted(0x4B) && envIsSyscallHinted(0x4C))) {
+            s_heap.runtime = size;
+            s_heap.requested = s_heap.original;
+            s_heap.total_after = s_heap.total_before;
+            s_heap.used_after = s_heap.used_before;
+            s_heap.ready = 1;
+            s_heap.failure = NULL;
+            return;
+        }
     }
     s_heap.failure = "process budget is too small; use Title Takeover";
     if (s_heap.total_before < s_heap.used_before) return;
