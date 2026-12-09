@@ -340,6 +340,7 @@ lighting.
 ## Credits
 - Special thanks to **ouncebrew** for the [ounce-devkit](https://github.com/ouncebrew/ounce-devkit), which was used to port and build this project for Nintendo Switch 2.
 - Original recompilation & base port by **antoxa2584x** ([nfsu2-sw](https://github.com/antoxa2584x/nfsu2-sw)).
+- EU patch & multi-language support by **[BaZZtian](https://github.com/BaZZtian)** ([PR #26](https://github.com/antoxa2584x/nfsu2-sw/pull/26)).
 
 <div align="center">
 <sub>Need for Speed and Underground are trademarks of Electronic Arts. This is
