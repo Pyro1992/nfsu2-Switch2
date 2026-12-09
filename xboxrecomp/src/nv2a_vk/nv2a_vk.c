@@ -3972,7 +3972,7 @@ extern void nv2a_host_frame_presented(uint32_t width, uint32_t height) __attribu
 static int fps_overlay_prepare(VkDeviceSize *offset)
 {
     static int environment = -1, last_valid = -1;
-    static uint32_t last_tenths, pixels[FPS_OVERLAY_W * FPS_OVERLAY_H];
+    static uint32_t last_tenths, last_w, last_h, pixels[FPS_OVERLAY_W * FPS_OVERLAY_H];
     if (environment < 0) {
         const char *e = getenv("NFSU2_FPS_OVERLAY");
         environment = e && !strcmp(e, "1");
@@ -3982,9 +3982,19 @@ static int fps_overlay_prepare(VkDeviceSize *offset)
         || s_sc_extent.height < FPS_OVERLAY_H + 12
         || (s_sc_format != VK_FORMAT_R8G8B8A8_UNORM && s_sc_format != VK_FORMAT_B8G8R8A8_UNORM))
         return 0;
-    if (last_valid != s_fps.valid || last_tenths != s_fps.tenths) {
-        fps_overlay_pixels(pixels, s_fps.tenths, s_fps.valid);
-        last_valid = s_fps.valid; last_tenths = s_fps.tenths;
+
+    uint32_t cur_w = (uint32_t)(s_sc_extent.width * s_scale_x);
+    uint32_t cur_h = (uint32_t)(s_sc_extent.height * s_scale);
+    if (!cur_w) cur_w = s_sc_extent.width;
+    if (!cur_h) cur_h = s_sc_extent.height;
+
+    if (last_valid != s_fps.valid || last_tenths != s_fps.tenths
+        || last_w != cur_w || last_h != cur_h) {
+        fps_overlay_pixels(pixels, s_fps.tenths, s_fps.valid, cur_w, cur_h);
+        last_valid = s_fps.valid;
+        last_tenths = s_fps.tenths;
+        last_w = cur_w;
+        last_h = cur_h;
     }
     void *mapped;
     /* A ring overflow may submit work: reserve before acquiring the image. */
