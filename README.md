@@ -125,7 +125,7 @@ NFSU2_GEN_DIR=/path/to/gen NFSU2_GAME_SRC=/path/to/game switch/build.sh
 # Vulkan build (needs mesa-switch NVK and glslang for Switch)
 VULKAN=1 JOBS=6 NFSU2_GEN_DIR=/path/to/gen switch/build.sh
 ```
-
+See SWITCH2.md for more Infos.
 </details>
 
 ### Project layout
